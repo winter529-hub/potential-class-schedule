@@ -1,0 +1,1735 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>115學年度潛能班排課系統｜網頁版</title>
+<style>
+:root {
+  --bg:#f6f7fb; --card:#fff; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb;
+  --main:#2563eb; --main2:#1d4ed8; --green:#16a34a; --red:#dc2626; --orange:#ea580c;
+}
+* { box-sizing:border-box; }
+body { margin:0; font-family: "Noto Sans TC","Microsoft JhengHei",Arial,sans-serif; background:var(--bg); color:var(--ink); }
+header { padding:22px 28px; background:linear-gradient(135deg,#1d4ed8,#0891b2); color:white; }
+header h1 { margin:0 0 4px; font-size:22px; }
+header p { margin:0; opacity:.9; }
+main { padding:16px; max-width:1500px; margin:auto; }
+.grid { display:grid; grid-template-columns: repeat(5, minmax(120px,1fr)); gap:8px; margin-bottom:10px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 4px 12px rgba(15,23,42,.05); padding:10px; }
+.kpi .label { font-size:11px; color:var(--muted); }
+.kpi .value { font-size:20px; font-weight:800; margin-top:2px; }
+.toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px; }
+input, select, textarea, button {
+  font-family:inherit; font-size:14px; border:1px solid var(--line); border-radius:10px; padding:9px 10px; background:white;
+}
+input[type="search"] { min-width:260px; }
+.teacher-select, .service-select { min-width:120px; width:100%; padding:6px 8px; border-radius:8px; }
+button { cursor:pointer; background:var(--main); color:white; border-color:var(--main); font-weight:700; }
+.toolbar:nth-of-type(2) button,
+.toolbar:nth-of-type(2) label {
+  transform: scale(0.78);
+  transform-origin: left center;
+  padding: 5px 8px !important;
+  font-size: 12px !important;
+}
+.toolbar:nth-of-type(2) button:first-child {
+  transform: scale(1);
+  padding: 9px 10px !important;
+  font-size: 14px !important;
+}
+button:hover { background:var(--main2); }
+button.secondary { background:white; color:var(--ink); border-color:var(--line); }
+button.green { background:var(--green); border-color:var(--green); }
+button.orange { background:var(--orange); border-color:var(--orange); }
+button.red { background:var(--red); border-color:var(--red); }
+button.mini { padding:4px 7px; font-size:12px; border-radius:7px; margin-left:4px; }
+.table-wrap { overflow:auto; max-height:66vh; border-radius:16px; border:1px solid var(--line); background:white; }
+table { width:100%; border-collapse:separate; border-spacing:0; min-width:1250px; }
+th { position:sticky; top:0; z-index:2; background:#eff6ff; color:#1e3a8a; border-bottom:1px solid var(--line); text-align:left; padding:10px; white-space:nowrap; }
+td { border-bottom:1px solid var(--line); padding:8px; vertical-align:top; }
+tbody tr:hover { background:#f8fafc; }
+td[contenteditable="true"] { background:#fff; outline:none; min-width:70px; }
+td[contenteditable="true"]:focus { box-shadow: inset 0 0 0 2px #60a5fa; border-radius:8px; }
+.badge { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:999px; font-size:12px; font-weight:700; }
+.badge.out { background:#fee2e2; color:#991b1b; }
+.badge.add { background:#dcfce7; color:#166534; }
+.badge.both { background:#fef3c7; color:#92400e; }
+.stat-layout { display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:10px; }
+.small-table { min-width:0; }
+.small-table th,.small-table td { padding:5px 7px; font-size:12px; }
+.progress { height:10px; background:#e5e7eb; border-radius:999px; overflow:hidden; min-width:100px; }
+.bar { height:100%; background:#2563eb; width:0%; }
+.note { color:var(--muted); font-size:13px; line-height:1.5; }
+dialog { border:0; border-radius:18px; box-shadow:0 20px 70px rgba(0,0,0,.25); width:min(720px,96vw); }
+dialog::backdrop { background:rgba(15,23,42,.45); }
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.form-grid label { display:flex; flex-direction:column; gap:5px; font-weight:700; color:#374151; }
+.form-grid .full { grid-column:1/-1; }
+textarea { min-height:90px; resize:vertical; }
+
+.grade-一年級 td { background:#fef3c7 !important; }
+.grade-二年級 td { background:#dbeafe !important; }
+.grade-三年級 td { background:#dcfce7 !important; }
+.grade-四年級 td { background:#fce7f3 !important; }
+.grade-五年級 td { background:#ede9fe !important; }
+.grade-六年級 td { background:#fee2e2 !important; }
+
+tr[class*="grade-"][class*="、"] td {
+  background:#e0f2fe !important;
+}
+
+
+
+.grade-一年級:hover td,
+.grade-二年級:hover td,
+.grade-三年級:hover td,
+.grade-四年級:hover td,
+.grade-五年級:hover td,
+.grade-六年級:hover td,
+tr[class*="grade-"][class*="、"]:hover td {
+  filter: brightness(0.98);
+}
+
+@media (max-width:900px) {
+  .grid { grid-template-columns:1fr 1fr; }
+  .stat-layout { grid-template-columns:1fr; }
+  main { padding:12px; }
+}
+@media print {
+  header,.toolbar,.no-print,dialog { display:none !important; }
+  body { background:white; }
+  main { max-width:none; padding:0; }
+  .table-wrap { max-height:none; overflow:visible; border:0; }
+  th { position:static; }
+}
+
+#loginOverlay {
+  position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(135deg,#1d4ed8,#0891b2); padding:20px;
+}
+.login-card {
+  width:min(420px,92vw); background:white; border-radius:20px; padding:24px;
+  box-shadow:0 24px 80px rgba(0,0,0,.28);
+}
+.login-card h2 { margin:0 0 8px; font-size:22px; color:#1e3a8a; }
+.login-card p { color:#6b7280; margin:0 0 14px; line-height:1.5; }
+.login-card input { width:100%; margin:8px 0 12px; }
+.login-card .error { color:#dc2626; font-size:13px; min-height:18px; }
+#syncStatus {
+  display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px;
+  background:#eef2ff; color:#3730a3; font-size:12px; font-weight:700;
+}
+#historyPanel {
+  position:fixed; right:16px; bottom:16px; width:min(440px,92vw); max-height:58vh; overflow:auto;
+  background:white; border:1px solid var(--line); border-radius:16px; box-shadow:0 16px 48px rgba(15,23,42,.22);
+  z-index:2000; display:none;
+}
+#historyPanel h3 { margin:0; padding:12px 14px; border-bottom:1px solid var(--line); font-size:16px; }
+#historyList { padding:10px 14px 14px; }
+.history-item { border-bottom:1px solid #f1f5f9; padding:8px 0; font-size:13px; line-height:1.45; }
+.history-item .time { color:#6b7280; font-size:12px; }
+.history-item .action { font-weight:800; color:#1e3a8a; }
+#historyToggle {
+  position:fixed; right:16px; bottom:16px; z-index:1900;
+  border-radius:999px; box-shadow:0 10px 30px rgba(37,99,235,.3);
+}
+
+
+/* ===== 升級功能介面 ===== */
+.mobile-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+.mobile-tabs button { padding:7px 10px; font-size:13px; border-radius:999px; }
+.panel { display:none; }
+.panel.active { display:block; }
+#loginOverlay .login-card .login-row { display:flex; gap:8px; align-items:center; }
+#loginOverlay .login-card .login-row input { flex:1; }
+#loginOverlay .login-card .hint { font-size:12px; color:#6b7280; margin-top:8px; }
+.schedule-board {
+  display:grid; grid-template-columns: 80px repeat(5, minmax(150px,1fr)); gap:1px;
+  background:#dbeafe; border:1px solid #bfdbfe; border-radius:14px; overflow:auto; margin-top:10px;
+}
+.schedule-cell, .schedule-head, .schedule-time {
+  background:white; min-height:72px; padding:7px; font-size:12px;
+}
+.schedule-head { background:#eff6ff; font-weight:800; color:#1e3a8a; text-align:center; min-height:auto; }
+.schedule-time { background:#f8fafc; font-weight:800; color:#475569; }
+.course-chip {
+  display:block; margin:4px 0; padding:5px 7px; border-radius:9px; background:#e0f2fe;
+  border:1px solid #7dd3fc; cursor:grab; line-height:1.35;
+}
+.course-chip.conflict { background:#fee2e2; border-color:#fca5a5; color:#991b1b; }
+.course-chip.unscheduled { background:#fef3c7; border-color:#fcd34d; }
+.drop-hover { outline:2px dashed #2563eb; outline-offset:-4px; }
+.conflict-box { border-left:5px solid #dc2626; background:#fff1f2; padding:8px 10px; border-radius:10px; margin:8px 0; }
+.ok-box { border-left:5px solid #16a34a; background:#f0fdf4; padding:8px 10px; border-radius:10px; margin:8px 0; }
+.backup-list, .personal-list { max-height:300px; overflow:auto; }
+.version-item { border-bottom:1px solid #e5e7eb; padding:8px 0; font-size:13px; }
+.version-item button { margin-top:4px; }
+.print-card { background:white; border:1px solid var(--line); border-radius:12px; padding:12px; margin:10px 0; }
+.print-card h3 { margin:0 0 8px; color:#1e3a8a; }
+@media (max-width:760px) {
+  header { padding:16px; }
+  header h1 { font-size:18px; }
+  main { padding:8px; }
+  .grid { grid-template-columns:1fr 1fr; }
+  .card { padding:8px; border-radius:10px; }
+  input[type="search"] { min-width:0; width:100%; }
+  .toolbar { gap:6px; }
+  table { min-width:980px; font-size:12px; }
+  th, td { padding:6px; }
+  .stat-layout { grid-template-columns:1fr; }
+  .schedule-board { grid-template-columns: 56px repeat(5, 140px); }
+  .schedule-cell, .schedule-time { min-height:64px; padding:5px; }
+}
+@media print {
+  #historyToggle,#historyPanel,#loginOverlay,.mobile-tabs,.no-print { display:none !important; }
+  .panel { display:block !important; }
+  .print-card { break-inside:avoid; }
+}
+
+</style>
+</head>
+<body>
+
+<div id="loginOverlay">
+  <div class="login-card">
+    <h2>潛能班排課系統｜帳號登入</h2>
+    <p>請登入帳號並輸入系統密碼後進入。尚未設定 Firebase Auth 時，可用密碼進入單機模式。</p>
+    <input id="loginEmail" type="email" placeholder="Email（已設定 Firebase Auth 時使用）" autocomplete="username">
+    <input id="loginPassword" type="password" placeholder="系統密碼" autocomplete="current-password">
+    <input id="loginAccountPassword" type="password" placeholder="帳號密碼（已設定 Firebase Auth 時使用）" autocomplete="current-password">
+    <div id="loginError" class="error"></div>
+    <button style="width:100%;" onclick="unlockSystem()">登入並進入系統</button>
+    <button style="width:100%;margin-top:8px;" class="secondary" onclick="signInGoogle()">使用 Google 登入（需設定 Firebase）</button>
+    <p class="hint">提醒：真正帳號登入、多人共編與雲端同步，需先完成 Firebase 設定並啟用 Authentication。</p>
+  </div>
+</div>
+
+<button id="historyToggle" class="secondary no-print" onclick="toggleHistory()">編輯紀錄</button>
+<section id="historyPanel" class="no-print">
+  <h3>編輯紀錄 <button class="mini secondary" style="float:right;" onclick="toggleHistory()">關閉</button></h3>
+  <div id="historyList"></div>
+</section>
+
+<header>
+  <h1>115學年度潛能班排課系統｜網頁版</h1>
+  <p>已匯入 Excel 的科目、年級、組別、服務形式與學生名單；可編輯課程資料並即時計算學生人數／每週人次／教師節數。</p>
+</header>
+<main>
+  <section class="grid">
+    <div class="card kpi"><div class="label">課程組數</div><div id="kpiCourses" class="value">0</div></div>
+    <div class="card kpi"><div class="label">總每週節數</div><div id="kpiPeriods" class="value">0</div></div>
+    <div class="card kpi"><div class="label">總學生人次</div><div id="kpiService" class="value">0</div></div>
+    <div class="card kpi"><div class="label">未排定課程</div><div id="kpiUnscheduled" class="value">0</div></div>
+    <div class="card kpi"><div class="label">目前顯示筆數</div><div id="kpiShowing" class="value">0</div></div>
+  </section>
+
+  <section class="card no-print">
+    <div class="toolbar">
+      <input id="searchBox" type="search" placeholder="搜尋科目、年級、組別、授課教師、學生、備註……">
+      
+      <button class="secondary" onclick="resetFilters()">清除篩選</button>
+      <button class="secondary" onclick="window.print()">列印目前畫面</button>
+      <span id="syncStatus">單機模式</span>
+    </div>
+    <div class="toolbar">
+      <button onclick="openAddDialog()">新增課程</button>
+      <button class="green" onclick="exportCSV('all')">匯出全部資料 CSV</button>
+      <button class="orange" onclick="exportCSV('抽離')">匯出抽離組 CSV</button>
+      <button class="orange" onclick="exportCSV('外加')">匯出外加組 CSV</button>
+      <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+      background:#2563eb;color:white;border:1px solid #2563eb;
+      border-radius:10px;padding:9px 10px;font-weight:700;">
+        匯入資料 CSV <input type="file" accept=".csv,text/csv" onchange="importCSV(event)" hidden>
+      </label>
+      <button class="red" onclick="restoreDefault()">還原初始資料</button>
+      <button class="red" onclick="deleteAllData()">刪除所有資料</button>
+    </div>
+    <div class="note">提示：表格內白色欄位可直接點選編輯；資料會自動存於這台電腦的瀏覽器。</div>
+  </section>
+
+
+  <section class="card no-print">
+    <div class="mobile-tabs">
+      <button onclick="showPanel('mainPanel')">主要排課表</button>
+      <button onclick="showPanel('calendarPanel')">行事曆排課</button>
+      <button onclick="showPanel('conflictPanel')">衝堂偵測</button>
+      <button onclick="showPanel('personalPanel')">個人課表</button>
+      <button onclick="showPanel('backupPanel')">版本／備份</button>
+      <button onclick="showPanel('sheetPanel')">Google 試算表同步</button>
+    </div>
+  </section>
+  <section id="mainPanel" class="panel active">
+
+  <section class="stat-layout">
+    <div class="card">
+      <h2 style="margin-top:0;font-size:18px;">教師節數統計 <button class="mini green no-print" onclick="addTeacher()">新增教師</button></h2><p class="note">教師姓名可直接點選修改；新增、刪除或改名後會同步更新授課教師下拉清單與已排課程。</p>
+      <table class="small-table" id="teacherTable">
+        <thead><tr><th>教師</th><th>已排節數</th><th>剩餘</th><th>超出</th><th>使用率</th><th>進度</th><th class="no-print">操作</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0;font-size:18px;">服務形式統計 <button class="mini green no-print" onclick="addServiceForm()">新增項目</button></h2>
+      <table class="small-table" id="serviceTable">
+        <thead><tr><th>分類</th><th>課程組數</th><th>每週節數</th><th>每週人次</th><th class="no-print">操作</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note">服務形式可直接改名、新增或刪除，會同步更新服務形式下拉清單。</p>
+    </div>
+  </section>
+
+  <section class="table-wrap">
+    <table id="courseTable">
+      <thead>
+        <tr>
+          <th>#</th><th>科目</th><th>年級</th><th>組別</th><th>服務形式</th><th>每週節數</th>
+          <th>狀態</th><th>學生名單</th><th>學生人數</th><th>每週人次</th><th>授課教師</th><th>備註</th><th class="no-print">操作</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+
+  </section>
+
+  <section id="calendarPanel" class="panel card">
+    <h2 style="margin-top:0;font-size:18px;">行事曆排課模式</h2>
+    <p class="note">可將未排課程拖拉到節次格中；若同一教師或同一學生同時段重複，會顯示衝堂。</p>
+    <div class="toolbar no-print">
+      <button onclick="autoPlaceUnscheduled()">自動放入未排課程</button>
+      <button class="secondary" onclick="clearScheduleSlots()">清除行事曆節次</button>
+      <button class="secondary" onclick="window.print()">雲端列印／另存 PDF</button>
+    </div>
+    <div id="scheduleBoard" class="schedule-board"></div>
+  </section>
+
+  <section id="conflictPanel" class="panel card">
+    <h2 style="margin-top:0;font-size:18px;">衝堂偵測</h2>
+    <div id="conflictList"></div>
+  </section>
+
+  <section id="personalPanel" class="panel card">
+    <h2 style="margin-top:0;font-size:18px;">教師／學生個別課表</h2>
+    <div class="toolbar no-print">
+      <select id="personalType" onchange="renderPersonalSchedule()">
+        <option value="teacher">教師個人課表</option>
+        <option value="student">學生個別課表</option>
+      </select>
+      <input id="personalKeyword" placeholder="輸入教師或學生姓名" oninput="renderPersonalSchedule()">
+      <button class="secondary" onclick="printPersonalSchedule()">列印／另存 PDF</button>
+    </div>
+    <div id="personalSchedule" class="personal-list"></div>
+  </section>
+
+  <section id="backupPanel" class="panel card">
+    <h2 style="margin-top:0;font-size:18px;">歷史版本與自動備份</h2>
+    <p class="note">系統會在重要修改後建立版本快照；可回復到先前版本。若已連線 Firebase，版本也會同步到雲端。</p>
+    <div class="toolbar no-print">
+      <button onclick="createVersionSnapshot('手動備份')">立即建立備份</button>
+      <button class="secondary" onclick="downloadFullBackup()">下載完整備份 JSON</button>
+      <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;background:white;color:#1f2937;border:1px solid #e5e7eb;border-radius:10px;padding:9px 10px;font-weight:700;">
+        匯入備份 JSON <input type="file" accept=".json,application/json" onchange="restoreFullBackup(event)" hidden>
+      </label>
+    </div>
+    <div id="versionList" class="backup-list"></div>
+  </section>
+
+  <section id="sheetPanel" class="panel card">
+    <h2 style="margin-top:0;font-size:18px;">Google 試算表同步</h2>
+    <p class="note">請先建立 Google Apps Script Web App，將網址填入程式中的 GOOGLE_APPS_SCRIPT_URL。設定後可同步目前資料到 Google 試算表。</p>
+    <div class="toolbar no-print">
+      <button onclick="syncToGoogleSheet()">同步到 Google 試算表</button>
+      <button class="secondary" onclick="exportCSV('all')">先匯出 CSV</button>
+    </div>
+    <div id="sheetStatus" class="note"></div>
+  </section>
+
+</main>
+
+<dialog id="courseDialog">
+  <form method="dialog" onsubmit="saveDialogCourse(event)">
+    <h2 id="dialogTitle">新增課程</h2>
+    <input type="hidden" id="editIndex">
+    <div class="form-grid">
+      <label>科目<input id="fSubject" required></label>
+      <label>年級<input id="fGrade"></label>
+      <label>組別<input id="fGroup"></label>
+      <label>服務形式<select id="fService"></select></label>
+      <label>每週節數<input id="fPeriods" type="number" min="0" step="0.5"></label>
+      <label>狀態<select id="fStatus"><option>未排定</option><option>已排定</option><option>需確認</option></select></label>
+      <label>授課教師<select id="fTeacher" onchange="if(this.value){fStatus.value='已排定';}"></select></label>
+      <label class="full">學生名單<textarea id="fStudents"></textarea></label>
+      <label class="full">備註<textarea id="fNote"></textarea></label>
+    </div>
+    <menu style="display:flex;justify-content:flex-end;gap:10px;padding:0;margin-top:16px;">
+      <button type="button" class="secondary" onclick="courseDialog.close()">取消</button>
+      <button type="submit">儲存</button>
+    </menu>
+  </form>
+</dialog>
+<datalist id="teacherList"></datalist>
+<datalist id="serviceFormList"></datalist>
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+
+<script>
+const DEFAULT_COURSES = [
+  {
+    "subject": "國語",
+    "grade": "一年級",
+    "group": "A",
+    "service": "外加、抽離",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "1張景淳、1葉宥琪、施宥里",
+    "note": "預排抽離課程"
+  },
+  {
+    "subject": "數學",
+    "grade": "一年級",
+    "group": "A",
+    "service": "外加、抽離",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "1張景淳、1葉宥琪、施宥里",
+    "note": "預排抽離課程"
+  },
+  {
+    "subject": "社會技巧",
+    "grade": "一年級",
+    "group": "A",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "1董宸愷、1黃允澄",
+    "note": ""
+  },
+  {
+    "subject": "國語",
+    "grade": "二年級",
+    "group": "A",
+    "service": "抽離",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "104陳川詠、112邱子耘、(集特)鄭又丞",
+    "note": ""
+  },
+  {
+    "subject": "國語",
+    "grade": "二年級",
+    "group": "B",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "113黃思涵、115郭沐曦、111邱士綸、111林晨楷(疑)",
+    "note": ""
+  },
+  {
+    "subject": "國語",
+    "grade": "二年級",
+    "group": "C",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "110陳甫源、108曾安佑(疑)、109楊甯(疑)、114杜又庭(疑)",
+    "note": ""
+  },
+  {
+    "subject": "國語",
+    "grade": "二年級",
+    "group": "C",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "110陳甫源、108曾安佑(疑)、109楊甯(疑)、114杜又庭(疑)",
+    "note": ""
+  },
+  {
+    "subject": "數學",
+    "grade": "二年級",
+    "group": "A",
+    "service": "抽離",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "104陳川詠、112邱子耘、(集特)鄭又丞",
+    "note": ""
+  },
+  {
+    "subject": "數學",
+    "grade": "二年級",
+    "group": "B",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "113黃思涵、115郭沐曦、111邱士綸、111林晨楷(疑)",
+    "note": ""
+  },
+  {
+    "subject": "數學",
+    "grade": "二年級",
+    "group": "C",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "110陳甫源、108曾安佑、109楊甯(疑)、114杜又庭(疑)",
+    "note": ""
+  },
+  {
+    "subject": "社會技巧",
+    "grade": "二年級",
+    "group": "A",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "113陳雨圻(疑)、103邱山恩、116羅晨睿、105謝惟宇、108黃宥豪",
+    "note": ""
+  },
+  {
+    "subject": "社會技巧",
+    "grade": "二年級",
+    "group": "B",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "102王宥甯、107羅淑樺、109楊甯(疑)、101高健楷",
+    "note": ""
+  },
+  {
+    "subject": "國語",
+    "grade": "三年級",
+    "group": "A",
+    "service": "抽離",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "3林品言／3吳梓沄、3李佾芹／3張茹冰、3陳奐廷／3李智凱",
+    "note": ""
+  },
+  {
+    "subject": "國語",
+    "grade": "三年級",
+    "group": "B",
+    "service": "抽離",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "(3李羽媗-可能轉學)、3黃川溥、3陳彥廷／3陳秉緯、3張育騰／3張佑雋",
+    "note": ""
+  },
+  {
+    "subject": "國語",
+    "grade": "三年級",
+    "group": "C",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "3林琨憲、3周文京、3陳仕恩、3林志謙(1節)、3裴芷希",
+    "note": ""
+  },
+  {
+    "subject": "國語",
+    "grade": "三年級",
+    "group": "D",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "3葉芯言／3洪有樂、3李昆展、3莊敬謙",
+    "note": ""
+  },
+  {
+    "subject": "數學",
+    "grade": "三年級",
+    "group": "A",
+    "service": "抽離",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "3林品言／3吳梓沄、3李佾芹／3張茹冰、3陳奐廷／3李智凱",
+    "note": ""
+  },
+  {
+    "subject": "數學",
+    "grade": "三年級",
+    "group": "B",
+    "service": "抽離",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "(3李羽媗-可能轉學)、3黃川溥、3陳彥廷／3陳秉緯、3張佑雋",
+    "note": ""
+  },
+  {
+    "subject": "數學",
+    "grade": "三年級",
+    "group": "C",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "3裴芷希、3李昆展、(3林琨憲)、(3葉芯言)",
+    "note": ""
+  },
+  {
+    "subject": "數學",
+    "grade": "三年級",
+    "group": "D",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "(3羅彥鈞)、(3林志謙)",
+    "note": ""
+  },
+  {
+    "subject": "社會技巧",
+    "grade": "三年級",
+    "group": "A",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "3羅彥鈞、3林子晴、3曹靖昇、3劉昱廷、3王騰聰、3賴彥澄",
+    "note": ""
+  },
+  {
+    "subject": "國語",
+    "grade": "四年級",
+    "group": "A",
+    "service": "抽離",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "401游已樂、403朱彥翰(遇到過動或躁動同學，會主動攻擊對方經常被投訴，常須入班觀察，已執行行為介入方案)、408李冠霆\n(每次和嘉峻見面就被摸臉、擁抱玩鬧在一起，家長希望與嘉峻分開以免相互影響)、409楊蔡家禾",
+    "note": ""
+  },
+  {
+    "subject": "國語",
+    "grade": "四年級",
+    "group": "B",
+    "service": "抽離",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "404李沛璇(明顯過動衝動，經常離離座攻擊干擾他人不停被投訴，常須入班觀察，但喜愛當小老師小幫手主動擔任柏崴小老師)、\n412蘇宥丞、411黃柏崴(上課不停發出聲音干擾他人，上課鐘響會在外逗留)、414劉嘉峻(一與冠霆見面，不停發出ㄟˊ聲音，\n就摸冠霆的臉，擁抱玩鬧在一起，但主動擔任柏崴小老師)",
+    "note": ""
+  },
+  {
+    "subject": "國語",
+    "grade": "四年級",
+    "group": "C",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "410侯宇辰(因常遲到和緯宸不合，生氣時會暴怒攻擊他人需分開組別)、407藍淳瀚、406鄭彥方、416陳品淳、416林宥璇",
+    "note": ""
+  },
+  {
+    "subject": "國語",
+    "grade": "四年級",
+    "group": "D",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "417孫緯宸(被宇宸攻擊，差點被用筆戳到眼睛，被戳到太陽穴一條六公分傷口，家長震怒要求分開組別)、\n405王晢聿、413陳欣妤(課後班被宇宸肢體碰觸家長建議分開上課)、410王湧皓",
+    "note": ""
+  },
+  {
+    "subject": "數學",
+    "grade": "四年級",
+    "group": "A",
+    "service": "抽離",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "401游已樂、403朱彥翰(遇到過動或躁動同學，會主動攻擊對方經常被投訴，常須入班觀察，已執行行為介入方案)、308李冠霆\n(每次和嘉峻見面就被摸臉、擁抱玩鬧在一起，家長希望與嘉峻分開以免相互影響)、409楊蔡家禾",
+    "note": ""
+  },
+  {
+    "subject": "數學",
+    "grade": "四年級",
+    "group": "B",
+    "service": "抽離",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "404李沛璇(明顯過動衝動，經常離離座攻擊干擾他人不停被投訴，常須入班觀察，但喜愛當小老師小幫手主動擔任柏崴小老師)、\n412蘇宥丞、411黃柏崴(上課不停發出聲音干擾他人，上課鐘響會在外逗留)、414劉嘉峻(一與冠霆見面，不停發出ㄟˊ聲音，\n就摸冠霆的臉，擁抱玩鬧在一起，但主動擔任柏崴小老師)",
+    "note": ""
+  },
+  {
+    "subject": "數學",
+    "grade": "四年級",
+    "group": "C",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "413陳欣妤、407藍淳瀚、406鄭彥方、407曾戩、417孫緯宸(若數學成績已進步可不排數學)、\n410侯宇辰、410王湧皓",
+    "note": ""
+  },
+  {
+    "subject": "社會技巧",
+    "grade": "四年級",
+    "group": "A",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "402陳亭妤、416陳品淳、406鄭彥方、404徐翌宸、407曾戩、\n405王秉宸、413彭璽睿",
+    "note": ""
+  },
+  {
+    "subject": "功能性動作訓練",
+    "grade": "四、五年級",
+    "group": "A",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "401游縈瑀、401游已樂、5陳曦、5唐歆語",
+    "note": ""
+  },
+  {
+    "subject": "國語",
+    "grade": "五年級",
+    "group": "A",
+    "service": "抽離",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "5李汶瑾、5曾宥霖、5黃尹成、5李苡妍、5王宥鈞",
+    "note": ""
+  },
+  {
+    "subject": "國語",
+    "grade": "五年級",
+    "group": "B",
+    "service": "抽離",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "5唐歆語、5蔡定序、5林宥凱、5林永新、5徐祥祐",
+    "note": ""
+  },
+  {
+    "subject": "國語",
+    "grade": "五年級",
+    "group": "C",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "5許庭涵、5黃華弘、5蘇楷傑、5許舒婷、5吳哲宇、5賴加恩",
+    "note": ""
+  },
+  {
+    "subject": "數學",
+    "grade": "五年級",
+    "group": "A",
+    "service": "抽離",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "5曾宥霖、5黃尹成、5林宥凱、5林永新、5李汶瑾",
+    "note": ""
+  },
+  {
+    "subject": "數學",
+    "grade": "五年級",
+    "group": "B",
+    "service": "抽離",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "5唐歆語、5蔡定序、5李苡妍、5王宥鈞、5徐祥祐",
+    "note": ""
+  },
+  {
+    "subject": "數學",
+    "grade": "五年級",
+    "group": "C",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "5黃華弘、5許庭涵、5許舒婷、5吳哲宇",
+    "note": ""
+  },
+  {
+    "subject": "社會技巧",
+    "grade": "五年級",
+    "group": "A",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "5黃翊宸、5蔡睿哲、5吳哲宇、5戴鈺庭、5章墨、5古紹辰",
+    "note": ""
+  },
+  {
+    "subject": "社會技巧",
+    "grade": "五年級",
+    "group": "B",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "5戴詳恩、5賴加恩、5賴宜良、5莊承恩、5范姜敬傑",
+    "note": ""
+  },
+  {
+    "subject": "國語",
+    "grade": "六年級",
+    "group": "A",
+    "service": "抽離",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "618高柏輝、614游秉睿、606黃力保、609廖彥鈞、611黃讌宗、613陳建宏",
+    "note": ""
+  },
+  {
+    "subject": "國語",
+    "grade": "六年級",
+    "group": "B",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "615林聖智、604馮士瑜、603黃心艾、613陳建宏、602謝語翔、603陳俊樺",
+    "note": ""
+  },
+  {
+    "subject": "數學",
+    "grade": "六年級",
+    "group": "A",
+    "service": "抽離",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "618高柏輝、614游秉睿、606黃力保、609廖彥鈞、611黃讌宗",
+    "note": ""
+  },
+  {
+    "subject": "數學",
+    "grade": "六年級",
+    "group": "B",
+    "service": "抽離",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "612吳宥廷、609許佳琪、613陳建宏、603陳俊樺",
+    "note": ""
+  },
+  {
+    "subject": "數學",
+    "grade": "六年級",
+    "group": "C",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "602謝語翔、615林聖智、604馮士瑜、603黃心艾",
+    "note": ""
+  },
+  {
+    "subject": "社會技巧",
+    "grade": "六年級",
+    "group": "A",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "618高柏輝、616呂維霖、606黃力保、612吳宥廷、619陳昱丞、611王以硯",
+    "note": ""
+  },
+  {
+    "subject": "社會技巧",
+    "grade": "六年級",
+    "group": "B",
+    "service": "外加",
+    "periods": "",
+    "status": "未排定",
+    "teacher": "",
+    "students": "617邱風德、609許佳琪、609廖彥鈞、610陳政輯、602謝語翔",
+    "note": ""
+  }
+];
+const DEFAULT_TEACHERS = ["白祐寧", "江紋慧", "林思吟", "徐欣", "鄭喬云", "新進1", "新進2", "新進3", "新進4", "代理"];
+const TARGET_PERIODS = 14;
+let courses = load('courses', DEFAULT_COURSES);
+let teachers = load('teachers', DEFAULT_TEACHERS);
+let serviceForms = load('serviceForms', [...new Set(DEFAULT_COURSES.map(c=>norm(c.service)).filter(Boolean))]);
+
+const STORAGE_PREFIX = 'potentialClass_online_115_v1_';
+const EDIT_PASSWORD = '22492550';
+
+/*
+  【線上共編設定】
+  1. 到 Firebase 建立專案 → Realtime Database。
+  2. 將下方 firebaseConfig 換成你的專案設定。
+  3. Database Rules 可先用測試模式，正式使用建議改成需登入或限制網址。
+  4. 將本 HTML 上傳到 GitHub Pages、Netlify、Firebase Hosting 或學校網頁空間。
+*/
+const firebaseConfig = {
+  apiKey: "請填入",
+  authDomain: "請填入",
+  databaseURL: "https://zhonghe-small-potential-39019-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  projectId: "請填入",
+  storageBucket: "請填入",
+  messagingSenderId: "請填入",
+  appId: "請填入"
+};
+
+
+const GOOGLE_APPS_SCRIPT_URL = ""; // 貼上 Google Apps Script Web App URL 後即可同步試算表
+// 若要真正即時共編，請到 Firebase Realtime Database 複製 databaseURL 後補上 firebaseConfig.databaseURL
+let versions = load('versions', []);
+const WEEKDAYS = ['週一','週二','週三','週四','週五'];
+const PERIODS = ['第1節','第2節','第3節','第4節','第5節','第6節','第7節','第8節'];
+
+let cloudReady = false;
+let applyingRemote = false;
+let db = null;
+let editLogs = load('editLogs', []);
+let editorName = '';
+
+function firebaseConfigured() {
+  return firebaseConfig.apiKey && firebaseConfig.apiKey !== "請填入" && firebaseConfig.databaseURL && firebaseConfig.databaseURL !== "請填入";
+}
+function load(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(STORAGE_PREFIX + key)) || structuredClone(fallback); }
+  catch(e) { return structuredClone(fallback); }
+}
+function persist() {
+  localStorage.setItem(STORAGE_PREFIX + 'courses', JSON.stringify(courses));
+  localStorage.setItem(STORAGE_PREFIX + 'teachers', JSON.stringify(teachers));
+  localStorage.setItem(STORAGE_PREFIX + 'serviceForms', JSON.stringify(serviceForms));
+  localStorage.setItem(STORAGE_PREFIX + 'editLogs', JSON.stringify(editLogs));
+  localStorage.setItem(STORAGE_PREFIX + 'versions', JSON.stringify(versions));
+}
+function updateSyncStatus(text, ok=false) {
+  const el = document.getElementById('syncStatus');
+  if (!el) return;
+  el.textContent = text;
+  el.style.background = ok ? '#dcfce7' : '#eef2ff';
+  el.style.color = ok ? '#166534' : '#3730a3';
+}
+function saveCloud() {
+  persist();
+  if (!cloudReady || applyingRemote || !db) return;
+  db.ref('scheduleSystem').set({
+    courses, teachers, serviceForms, editLogs, versions,
+    updatedAt: new Date().toISOString()
+  });
+}
+function recordEdit(action, detail='') {
+  const item = {
+    time: new Date().toLocaleString('zh-TW', {hour12:false}),
+    editor: editorName || '未命名使用者',
+    action,
+    detail
+  };
+  editLogs.unshift(item);
+  editLogs = editLogs.slice(0, 300);
+  if (['新增課程','刪除課程','匯入 CSV','刪除所有課程資料','還原初始資料','回復歷史版本'].includes(action)) {
+    // 重要操作保留快照；避免備份動作本身遞迴
+    if (!String(detail).includes('回復前自動備份')) {
+      versions.unshift({id:'v'+Date.now(), time:item.time, editor:item.editor, reason:'自動備份：'+action, courses:structuredClone(courses), teachers:structuredClone(teachers), serviceForms:structuredClone(serviceForms)});
+      versions = versions.slice(0,50);
+    }
+  }
+  renderHistory();
+  saveCloud();
+}
+function renderHistory() {
+  const box = document.getElementById('historyList');
+  if (!box) return;
+  box.innerHTML = editLogs.length ? editLogs.map(x => `
+    <div class="history-item">
+      <div><span class="action">${escapeHtml(x.action)}</span>｜${escapeHtml(x.editor)}</div>
+      <div>${escapeHtml(x.detail || '')}</div>
+      <div class="time">${escapeHtml(x.time)}</div>
+    </div>
+  `).join('') : '<p class="note">目前尚無編輯紀錄。</p>';
+}
+function toggleHistory() {
+  const p = document.getElementById('historyPanel');
+  p.style.display = p.style.display === 'block' ? 'none' : 'block';
+  renderHistory();
+}
+async function unlockSystem() {
+  const systemPwd = document.getElementById('loginPassword').value.trim();
+  const email = document.getElementById('loginEmail').value.trim();
+  const accountPwd = document.getElementById('loginAccountPassword').value;
+  const err = document.getElementById('loginError');
+  if (systemPwd !== EDIT_PASSWORD) {
+    err.textContent = '系統密碼錯誤，請重新輸入。';
+    return;
+  }
+
+  try {
+    if (firebaseConfigured() && email && accountPwd) {
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      await firebase.auth().signInWithEmailAndPassword(email, accountPwd);
+      editorName = firebase.auth().currentUser?.email || email;
+    } else {
+      editorName = prompt('請輸入你的姓名，會顯示於編輯紀錄：') || '未命名使用者';
+    }
+    document.getElementById('loginOverlay').style.display = 'none';
+    sessionStorage.setItem(STORAGE_PREFIX + 'unlocked', 'yes');
+    sessionStorage.setItem(STORAGE_PREFIX + 'editorName', editorName);
+    initCloudSync();
+    renderTable();
+    renderHistory();
+    renderVersions();
+    renderScheduleBoard();
+    renderConflicts();
+    renderPersonalSchedule();
+  } catch(e) {
+    err.textContent = '帳號登入失敗：' + (e.message || e);
+  }
+}
+async function signInGoogle() {
+  const systemPwd = document.getElementById('loginPassword').value.trim();
+  const err = document.getElementById('loginError');
+  if (systemPwd !== EDIT_PASSWORD) {
+    err.textContent = '請先輸入正確系統密碼。';
+    return;
+  }
+  if (!firebaseConfigured()) {
+    err.textContent = '尚未填入 Firebase 設定，無法使用 Google 登入。';
+    return;
+  }
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const provider = new firebase.auth.GoogleAuthProvider();
+    await firebase.auth().signInWithPopup(provider);
+    editorName = firebase.auth().currentUser?.email || 'Google 使用者';
+    document.getElementById('loginOverlay').style.display = 'none';
+    sessionStorage.setItem(STORAGE_PREFIX + 'unlocked', 'yes');
+    sessionStorage.setItem(STORAGE_PREFIX + 'editorName', editorName);
+    initCloudSync();
+    renderTable();
+    renderHistory();
+    renderVersions();
+    renderScheduleBoard();
+    renderConflicts();
+    renderPersonalSchedule();
+  } catch(e) {
+    err.textContent = 'Google 登入失敗：' + (e.message || e);
+  }
+}
+function initCloudSync() {
+  if (!firebaseConfigured()) {
+    updateSyncStatus('單機模式｜尚未設定雲端共編', false);
+    return;
+  }
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    cloudReady = true;
+    updateSyncStatus('雲端共編已連線', true);
+    db.ref('scheduleSystem').on('value', snap => {
+      const data = snap.val();
+      if (!data) {
+        saveCloud();
+        return;
+      }
+      applyingRemote = true;
+      courses = Array.isArray(data.courses) ? data.courses : courses;
+      teachers = Array.isArray(data.teachers) ? data.teachers : teachers;
+      serviceForms = Array.isArray(data.serviceForms) ? data.serviceForms : serviceForms;
+      editLogs = Array.isArray(data.editLogs) ? data.editLogs : editLogs;
+      versions = Array.isArray(data.versions) ? data.versions : versions;
+      persist();
+      renderTable();
+      renderHistory();
+      applyingRemote = false;
+    });
+  } catch(e) {
+    updateSyncStatus('雲端連線失敗，已改單機模式', false);
+    console.error(e);
+  }
+}
+function autoUnlockIfSessionValid() {
+  if (sessionStorage.getItem(STORAGE_PREFIX + 'unlocked') === 'yes') {
+    editorName = sessionStorage.getItem(STORAGE_PREFIX + 'editorName') || '未命名使用者';
+    const overlay = document.getElementById('loginOverlay');
+    if (overlay) overlay.style.display = 'none';
+    initCloudSync();
+    renderTable();
+    renderHistory();
+    renderVersions();
+    renderScheduleBoard();
+    renderConflicts();
+    renderPersonalSchedule();
+    return true;
+  }
+  return false;
+}
+function norm(v) { return (v ?? '').toString().trim(); }
+function toNum(v) { const n = parseFloat(v); return isNaN(n) ? 0 : n; }
+function countStudents(text) {
+  text = norm(text).replace(/\n/g, '、').replace(/[，,；;]/g, '、').replace(/\s+/g, '');
+  if (!text) return 0;
+  return text.split('、').map(s=>s.trim()).filter(Boolean).length;
+}
+function serviceBadge(s) {
+  s = norm(s);
+  if (s.includes('抽離') && s.includes('外加')) return '<span class="badge both">外加＋抽離</span>';
+  if (s.includes('抽離')) return '<span class="badge out">抽離</span>';
+  if (s.includes('外加')) return '<span class="badge add">外加</span>';
+  return s;
+}
+function filteredCourses() {
+  const q = norm(document.getElementById('searchBox').value).toLowerCase();
+
+  return courses.map((c,i)=>({...c, _i:i})).filter(c => {
+    const hay = Object.values(c).join(' ').toLowerCase();
+    return (!q || hay.includes(q));
+  });
+}
+function renderFilters() {
+  const teacherListEl = document.getElementById('teacherList');
+  if (teacherListEl) teacherListEl.innerHTML = teachers.map(t=>`<option value="${escapeHtml(t)}"></option>`).join('');
+  const serviceFormListEl = document.getElementById('serviceFormList');
+  if (serviceFormListEl) serviceFormListEl.innerHTML = serviceForms.map(s=>`<option value="${escapeHtml(s)}"></option>`).join('');
+  const fTeacherEl = document.getElementById('fTeacher');
+  if (fTeacherEl) fTeacherEl.innerHTML = teacherOptions(fTeacherEl.value);
+}
+function teacherOptions(selected='') {
+  const allTeachers = [...new Set([...teachers, norm(selected)].filter(Boolean))];
+  return '<option value="">未指定</option>' + allTeachers.map(t=>`<option value="${escapeHtml(t)}" ${t===norm(selected)?'selected':''}>${escapeHtml(t)}</option>`).join('');
+}
+function serviceOptions(selected='') {
+  const allServices = [...new Set([...serviceForms, norm(selected)].filter(Boolean))];
+  return '<option value="">未指定</option>' + allServices.map(s=>`<option value="${escapeHtml(s)}" ${s===norm(selected)?'selected':''}>${escapeHtml(s)}</option>`).join('');
+}
+function serviceCell(i, value) {
+  return `<td><select class="service-select" onchange="updateService(${i}, this.value)">${serviceOptions(value)}</select></td>`;
+}
+function teacherCell(i, value) {
+  return `<td><select class="teacher-select" onchange="updateTeacher(${i}, this.value)">${teacherOptions(value)}</select></td>`;
+}
+function updateService(i, value) {
+  courses[i].service = value;
+  if (norm(value) && !serviceForms.includes(norm(value))) {
+    serviceForms.push(norm(value));
+  }
+  recordEdit('變更服務形式', `第 ${i+1} 筆改為「${value || '未指定'}」`);
+  renderTable();
+}
+function updateTeacher(i, value) {
+  courses[i].teacher = value;
+  if (norm(value)) {
+    courses[i].status = '已排定';
+  }
+  recordEdit('變更授課教師', `第 ${i+1} 筆改為「${value || '未指定'}」`);
+  renderTable();
+}
+function escapeHtml(s) {
+  return norm(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function escapeJs(s) {
+  return norm(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,' ');
+}
+
+function gradeSortValue(grade) {
+  const g = norm(grade);
+  const map = {'一年級':1,'二年級':2,'三年級':3,'四年級':4,'五年級':5,'六年級':6};
+  const hits = Object.keys(map).filter(k => g.includes(k)).map(k => map[k]);
+  if (hits.length) return Math.min(...hits) + (hits.length > 1 ? 0.5 : 0);
+  const n = parseInt(g.replace(/[^\d]/g,''), 10);
+  return isNaN(n) ? 99 : n;
+}
+function groupSortValue(group) {
+  const g = norm(group).toUpperCase();
+  const first = g.charCodeAt(0);
+  if (first >= 65 && first <= 90) return first - 64;
+  const n = parseInt(g.replace(/[^\d]/g,''), 10);
+  return isNaN(n) ? 99 : n;
+}
+function sortCourses() {
+  courses.sort((a,b) =>
+    gradeSortValue(a.grade) - gradeSortValue(b.grade) ||
+    groupSortValue(a.group) - groupSortValue(b.group) ||
+    norm(a.subject).localeCompare(norm(b.subject), 'zh-Hant')
+  );
+}
+
+function renderTable() {
+  sortCourses();
+  renderFilters();
+  const tbody = document.querySelector('#courseTable tbody');
+  const list = filteredCourses();
+  tbody.innerHTML = list.map((c,idx) => {
+    const stu = countStudents(c.students);
+    const serviceTimes = stu * toNum(c.periods);
+    const gradeClass = 'grade-' + (c.grade || '').replace(/\s+/g,'');
+    return `<tr class="${gradeClass}">
+      <td>${idx+1}</td>
+      ${editable(c._i,'subject',c.subject)}${editable(c._i,'grade',c.grade)}${editable(c._i,'group',c.group)}
+      ${serviceCell(c._i,c.service)}
+      ${editable(c._i,'periods',c.periods)}${editable(c._i,'status',c.status)}
+      ${editable(c._i,'students',c.students)}<td>${stu}</td><td>${serviceTimes}</td>${teacherCell(c._i,c.teacher)}${editable(c._i,'note',c.note)}
+      <td class="no-print"><button class="red" onclick="deleteCourse(${c._i})">刪除</button></td>
+    </tr>`;
+  }).join('');
+  persist();
+  updateStats(list);
+  renderConflicts();
+}
+function editable(i,key,value,display) {
+  return `<td contenteditable="true" data-i="${i}" data-key="${key}" onblur="cellEdit(event)">${display ?? escapeHtml(value)}</td>`;
+}
+function cellEdit(e) {
+  const i = +e.target.dataset.i, key = e.target.dataset.key;
+  courses[i][key] = e.target.innerText.trim();
+  recordEdit('修改欄位', `${key}：第 ${i+1} 筆`); renderTable();
+}
+function renameTeacher(e) {
+  const oldName = norm(e.target.dataset.oldTeacher);
+  const newName = norm(e.target.innerText);
+  if (!oldName) return;
+  if (!newName) {
+    alert('教師姓名不可空白');
+    e.target.innerText = oldName;
+    return;
+  }
+  if (newName === oldName) return;
+
+  let replacedInTeacherList = false;
+  teachers = teachers.map(t => {
+    if (norm(t) === oldName) {
+      replacedInTeacherList = true;
+      return newName;
+    }
+    return norm(t);
+  }).filter(Boolean);
+
+  if (!replacedInTeacherList && !teachers.includes(newName)) {
+    teachers.push(newName);
+  }
+
+  teachers = [...new Set(teachers)];
+  courses.forEach(c => {
+    if (norm(c.teacher) === oldName) {
+      c.teacher = newName;
+    }
+  });
+
+  recordEdit('教師改名', `${oldName} → ${newName}`);
+  renderTable();
+}
+function addTeacher() {
+  const name = norm(prompt('請輸入新增教師姓名：'));
+  if (!name) return;
+  if (teachers.includes(name)) {
+    alert('此教師已存在。');
+    return;
+  }
+  teachers.push(name);
+  recordEdit('新增教師', name);
+  renderTable();
+}
+function deleteTeacher(name) {
+  name = norm(name);
+  const used = courses.filter(c => norm(c.teacher) === name).length;
+  const msg = used ? `「${name}」目前有 ${used} 筆課程使用。\n刪除後，這些課程的授課教師會清空。\n確定刪除？` : `確定刪除教師「${name}」？`;
+  if (!confirm(msg)) return;
+  teachers = teachers.filter(t => norm(t) !== name);
+  courses.forEach(c => {
+    if (norm(c.teacher) === name) {
+      c.teacher = '';
+      if (norm(c.status) === '已排定') c.status = '未排定';
+    }
+  });
+  recordEdit('刪除教師', name);
+  renderTable();
+}
+function addServiceForm() {
+  const name = norm(prompt('請輸入新增服務形式名稱：'));
+  if (!name) return;
+  if (serviceForms.includes(name)) {
+    alert('此服務形式已存在。');
+    return;
+  }
+  serviceForms.push(name);
+  recordEdit('新增服務形式', name);
+  renderTable();
+}
+function renameServiceForm(e) {
+  const oldName = norm(e.target.dataset.oldService);
+  const newName = norm(e.target.innerText);
+  if (!oldName) return;
+  if (!newName) {
+    alert('服務形式名稱不可空白');
+    e.target.innerText = oldName;
+    return;
+  }
+  if (newName === oldName) return;
+
+  let replaced = false;
+  serviceForms = serviceForms.map(s => {
+    if (norm(s) === oldName) {
+      replaced = true;
+      return newName;
+    }
+    return norm(s);
+  }).filter(Boolean);
+
+  if (!replaced && !serviceForms.includes(newName)) serviceForms.push(newName);
+  serviceForms = [...new Set(serviceForms)];
+
+  courses.forEach(c => {
+    if (norm(c.service) === oldName) c.service = newName;
+  });
+
+  recordEdit('服務形式改名', `${oldName} → ${newName}`);
+  renderTable();
+}
+function deleteServiceForm(name) {
+  name = norm(name);
+  const used = courses.filter(c => norm(c.service) === name).length;
+  const msg = used ? `「${name}」目前有 ${used} 筆課程使用。\n刪除後，這些課程的服務形式會清空。\n確定刪除？` : `確定刪除服務形式「${name}」？`;
+  if (!confirm(msg)) return;
+  serviceForms = serviceForms.filter(s => norm(s) !== name);
+  courses.forEach(c => {
+    if (norm(c.service) === name) c.service = '';
+  });
+  recordEdit('刪除服務形式', name);
+  renderTable();
+}
+function updateStats(showing) {
+  const all = courses;
+  const totalPeriods = all.reduce((a,c)=>a+toNum(c.periods),0);
+  const totalService = all.reduce((a,c)=>a+countStudents(c.students)*toNum(c.periods),0);
+  document.getElementById('kpiCourses').textContent = all.length;
+  document.getElementById('kpiPeriods').textContent = totalPeriods;
+  document.getElementById('kpiService').textContent = totalService;
+  document.getElementById('kpiUnscheduled').textContent = all.filter(c=>norm(c.status)==='未排定' || !norm(c.teacher)).length;
+  document.getElementById('kpiShowing').textContent = showing.length;
+
+  const knownTeachers = [...new Set([...teachers, ...all.map(c=>norm(c.teacher)).filter(Boolean)])];
+  document.querySelector('#teacherTable tbody').innerHTML = knownTeachers.map(t => {
+    const p = all.filter(c=>norm(c.teacher)===t).reduce((a,c)=>a+toNum(c.periods),0);
+    const remain = Math.max(0, TARGET_PERIODS-p), over = Math.max(0, p-TARGET_PERIODS);
+    const rate = TARGET_PERIODS ? Math.round(p/TARGET_PERIODS*100) : 0;
+    return `<tr><td contenteditable="true" data-old-teacher="${escapeHtml(t)}" onblur="renameTeacher(event)" title="可直接修改教師姓名">${escapeHtml(t)}</td><td>${p}</td><td>${remain}</td><td>${over}</td><td>${rate}%</td><td><div class="progress"><div class="bar" style="width:${Math.min(rate,100)}%"></div></div></td><td class="no-print"><button class="mini red" onclick="deleteTeacher('${escapeJs(t)}')">刪除</button></td></tr>`;
+  }).join('');
+
+  serviceForms = [...new Set([...serviceForms, ...all.map(c=>norm(c.service)).filter(Boolean)])];
+  persist();
+  document.querySelector('#serviceTable tbody').innerHTML = serviceForms.map(g => {
+    const rows = all.filter(c=>norm(c.service)===g);
+    return `<tr><td contenteditable="true" data-old-service="${escapeHtml(g)}" onblur="renameServiceForm(event)" title="可直接修改服務形式名稱">${escapeHtml(g)}</td><td>${rows.length}</td><td>${rows.reduce((a,c)=>a+toNum(c.periods),0)}</td><td>${rows.reduce((a,c)=>a+countStudents(c.students)*toNum(c.periods),0)}</td><td class="no-print"><button class="mini red" onclick="deleteServiceForm('${escapeJs(g)}')">刪除</button></td></tr>`;
+  }).join('');
+}
+function openAddDialog() {
+  document.getElementById('dialogTitle').textContent = '新增課程';
+  document.getElementById('editIndex').value = '';
+  ['Subject','Grade','Group','Students','Note'].forEach(k=>document.getElementById('f'+k).value='');
+  document.getElementById('fTeacher').innerHTML = teacherOptions('');
+  document.getElementById('fService').innerHTML = serviceOptions('抽離');
+  document.getElementById('fService').value='抽離'; document.getElementById('fStatus').value='未排定'; document.getElementById('fPeriods').value='';
+  courseDialog.showModal();
+}
+function editCourse(i) {
+  const c = courses[i];
+  document.getElementById('dialogTitle').textContent = '編輯課程';
+  document.getElementById('editIndex').value = i;
+  document.getElementById('fSubject').value = c.subject || '';
+  document.getElementById('fGrade').value = c.grade || '';
+  document.getElementById('fGroup').value = c.group || '';
+  document.getElementById('fService').innerHTML = serviceOptions(c.service || '抽離');
+  document.getElementById('fService').value = c.service || '抽離';
+  document.getElementById('fPeriods').value = c.periods || '';
+  document.getElementById('fStatus').value = c.status || '未排定';
+  document.getElementById('fTeacher').innerHTML = teacherOptions(c.teacher || '');
+  document.getElementById('fTeacher').value = c.teacher || '';
+  document.getElementById('fStudents').value = c.students || '';
+  document.getElementById('fNote').value = c.note || '';
+  courseDialog.showModal();
+}
+function saveDialogCourse(e) {
+  e.preventDefault();
+  const selectedTeacher = fTeacher.value.trim();
+  const c = {
+    subject:fSubject.value.trim(), grade:fGrade.value.trim(), group:fGroup.value.trim(), service:fService.value,
+    periods:fPeriods.value, status:selectedTeacher ? '已排定' : fStatus.value, teacher:selectedTeacher, students:fStudents.value.trim(), note:fNote.value.trim()
+  };
+  const i = editIndex.value;
+  if (i === '') courses.push(c); else courses[+i] = c;
+  if (c.teacher && !teachers.includes(c.teacher)) teachers.push(c.teacher);
+  if (c.service && !serviceForms.includes(c.service)) serviceForms.push(c.service);
+  sortCourses();
+  recordEdit(i === '' ? '新增課程' : '更新課程', `${c.grade} ${c.group} ${c.subject}`); courseDialog.close(); renderTable();
+}
+function deleteCourse(i) {
+  if (confirm('確定刪除這筆課程？')) { const old = courses[i]; courses.splice(i,1); recordEdit('刪除課程', `${old?.grade || ''} ${old?.group || ''} ${old?.subject || ''}`); renderTable(); }
+}
+function resetFilters() {
+  searchBox.value=''; renderTable();
+}
+function rowsForExport(mode) {
+  if (mode === 'filtered') return filteredCourses();
+  if (mode === 'all') return courses;
+  return courses.filter(c => norm(c.service).includes(mode));
+}
+function exportCSV(mode) {
+  const rows = rowsForExport(mode);
+  const header = ['科目','年級','組別','服務形式','每週節數','狀態','授課教師','學生名單','學生人數','每週人次','備註'];
+  const body = rows.map(c => [c.subject,c.grade,c.group,c.service,c.periods,c.status,c.teacher,c.students,countStudents(c.students),countStudents(c.students)*toNum(c.periods),c.note]);
+  const csv = [header, ...body].map(r => r.map(csvCell).join(',')).join('\n');
+  const label = mode === 'all' ? '全部資料' : mode === 'filtered' ? '目前篩選結果' : mode + '組';
+  download('\ufeff' + csv, `潛能班排課系統_${label}.csv`, 'text/csv;charset=utf-8;');
+}
+function csvCell(v) { return '"' + norm(v).replace(/"/g,'""') + '"'; }
+function download(content, filename, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type}));
+  a.download = filename; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function downloadBackup() {
+  download(JSON.stringify({courses,teachers,exportedAt:new Date().toISOString()}, null, 2), '潛能班排課系統_備份.json', 'application/json');
+}
+function importBackup(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!Array.isArray(data.courses)) throw new Error('格式不符');
+      courses = data.courses; teachers = Array.isArray(data.teachers) ? data.teachers : teachers;
+      recordEdit('匯入 CSV', `共匯入 ${imported.length} 筆資料`); renderTable(); alert('匯入完成');
+    } catch(err) { alert('匯入失敗：' + err.message); }
+  };
+  reader.readAsText(file);
+}
+
+function parseCSV(text) {
+  text = text.replace(/^\ufeff/, '');
+  const rows = [];
+  let row = [], cell = '', inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], next = text[i + 1];
+    if (ch === '"' && inQuotes && next === '"') { cell += '"'; i++; }
+    else if (ch === '"') { inQuotes = !inQuotes; }
+    else if (ch === ',' && !inQuotes) { row.push(cell); cell = ''; }
+    else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+      if (ch === '\r' && next === '\n') i++;
+      row.push(cell);
+      if (row.some(v => norm(v) !== '')) rows.push(row);
+      row = []; cell = '';
+    } else { cell += ch; }
+  }
+  row.push(cell);
+  if (row.some(v => norm(v) !== '')) rows.push(row);
+  return rows;
+}
+
+function importCSV(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const rows = parseCSV(reader.result);
+      if (rows.length < 2) throw new Error('CSV 沒有可匯入的資料');
+      const header = rows[0].map(h => norm(h));
+      const findCol = names => names.map(n => header.indexOf(n)).find(i => i >= 0) ?? -1;
+      const col = {
+        subject: findCol(['科目','領域名稱','課程名稱']),
+        grade: findCol(['年級']),
+        group: findCol(['組別']),
+        service: findCol(['服務形式','抽離或外加','抽離或外加課程']),
+        periods: findCol(['每週節數','節數']),
+        status: findCol(['狀態']),
+        teacher: findCol(['授課教師','教師','授課老師']),
+        students: findCol(['學生名單','學生']),
+        note: findCol(['備註'])
+      };
+      if (col.subject < 0 || col.grade < 0 || col.group < 0 || col.service < 0 || col.students < 0) {
+        throw new Error('CSV 欄位需至少包含：科目、年級、組別、服務形式、學生名單');
+      }
+      const imported = rows.slice(1).map(r => ({
+        subject: norm(r[col.subject]), grade: norm(r[col.grade]), group: norm(r[col.group]),
+        service: norm(r[col.service]), periods: col.periods >= 0 ? norm(r[col.periods]) : '',
+        status: col.status >= 0 ? norm(r[col.status]) : '未排定',
+        teacher: col.teacher >= 0 ? norm(r[col.teacher]) : '',
+        students: norm(r[col.students]), note: col.note >= 0 ? norm(r[col.note]) : ''
+      })).filter(c => c.subject || c.grade || c.group || c.students);
+      if (!imported.length) throw new Error('沒有讀到有效課程資料');
+      const replace = confirm(`共讀到 ${imported.length} 筆資料。\n\n按「確定」：取代目前全部資料\n按「取消」：加入到現有資料`);
+      courses = replace ? imported : courses.concat(imported);
+      imported.forEach(c => {
+        if (c.teacher && !teachers.includes(c.teacher)) teachers.push(c.teacher);
+        if (c.service && !serviceForms.includes(c.service)) serviceForms.push(c.service);
+      });
+      teachers = [...new Set(teachers.map(t => norm(t)).filter(Boolean))];
+      serviceForms = [...new Set(serviceForms.map(s => norm(s)).filter(Boolean))];
+      recordEdit('匯入 CSV', `共匯入 ${imported.length} 筆資料`); renderTable(); alert('匯入完成');
+    } catch(err) {
+      alert('匯入失敗：' + err.message);
+    } finally { e.target.value = ''; }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+
+
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+  if (id === 'calendarPanel') renderScheduleBoard();
+  if (id === 'conflictPanel') renderConflicts();
+  if (id === 'personalPanel') renderPersonalSchedule();
+  if (id === 'backupPanel') renderVersions();
+}
+function createVersionSnapshot(reason='自動備份') {
+  const snapshot = {
+    id: 'v' + Date.now(),
+    time: new Date().toLocaleString('zh-TW', {hour12:false}),
+    editor: editorName || '系統',
+    reason,
+    courses: structuredClone(courses),
+    teachers: structuredClone(teachers),
+    serviceForms: structuredClone(serviceForms)
+  };
+  versions.unshift(snapshot);
+  versions = versions.slice(0, 50);
+  recordEdit('建立版本備份', reason);
+  renderVersions();
+  saveCloud();
+}
+function renderVersions() {
+  const box = document.getElementById('versionList');
+  if (!box) return;
+  box.innerHTML = versions.length ? versions.map(v => `
+    <div class="version-item">
+      <b>${escapeHtml(v.reason)}</b>｜${escapeHtml(v.editor)}<br>
+      <span class="time">${escapeHtml(v.time)}</span><br>
+      <button class="mini secondary" onclick="restoreVersion('${escapeJs(v.id)}')">回復此版本</button>
+    </div>
+  `).join('') : '<p class="note">尚無版本備份。系統會在新增、刪除、匯入、還原等重要操作後建立備份。</p>';
+}
+function restoreVersion(id) {
+  const v = versions.find(x => x.id === id);
+  if (!v) return alert('找不到此版本。');
+  if (!confirm(`確定回復到「${v.reason}」版本？目前資料會被覆蓋。`)) return;
+  createVersionSnapshot('回復前自動備份');
+  courses = structuredClone(v.courses || []);
+  teachers = structuredClone(v.teachers || []);
+  serviceForms = structuredClone(v.serviceForms || []);
+  recordEdit('回復歷史版本', `${v.reason}｜${v.time}`);
+  renderTable(); renderScheduleBoard(); renderConflicts(); renderPersonalSchedule(); renderVersions();
+}
+function downloadFullBackup() {
+  const payload = {courses, teachers, serviceForms, editLogs, versions, exportedAt:new Date().toISOString()};
+  download(JSON.stringify(payload, null, 2), '潛能班排課系統_完整備份.json', 'application/json');
+}
+function restoreFullBackup(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!Array.isArray(data.courses)) throw new Error('備份格式不符');
+      createVersionSnapshot('匯入備份前自動備份');
+      courses = data.courses;
+      teachers = Array.isArray(data.teachers) ? data.teachers : teachers;
+      serviceForms = Array.isArray(data.serviceForms) ? data.serviceForms : serviceForms;
+      editLogs = Array.isArray(data.editLogs) ? data.editLogs : editLogs;
+      versions = Array.isArray(data.versions) ? data.versions : versions;
+      recordEdit('匯入完整備份', file.name);
+      renderTable(); renderHistory(); renderVersions(); renderScheduleBoard(); renderConflicts(); renderPersonalSchedule();
+      alert('備份匯入完成');
+    } catch(err) { alert('匯入失敗：' + err.message); }
+  };
+  reader.readAsText(file, 'utf-8');
+  e.target.value = '';
+}
+function getCourseTitle(c) {
+  return `${norm(c.grade)} ${norm(c.group)} ${norm(c.subject)}`.trim();
+}
+function studentsOf(c) {
+  return norm(c.students).replace(/\n/g,'、').replace(/[，,；;]/g,'、').split('、').map(s=>s.trim()).filter(Boolean);
+}
+function renderScheduleBoard() {
+  const board = document.getElementById('scheduleBoard');
+  if (!board) return;
+  let html = '<div class="schedule-head">節次</div>' + WEEKDAYS.map(d=>`<div class="schedule-head">${d}</div>`).join('');
+  PERIODS.forEach(p => {
+    html += `<div class="schedule-time">${p}</div>`;
+    WEEKDAYS.forEach(d => {
+      const key = `${d}-${p}`;
+      const rows = courses.map((c,i)=>({...c,_i:i})).filter(c => c.day === d && c.periodSlot === p);
+      html += `<div class="schedule-cell" ondragover="allowDrop(event)" ondrop="dropCourse(event,'${d}','${p}')" data-day="${d}" data-period="${p}">
+        ${rows.map(c=>`<span draggable="true" ondragstart="dragCourse(event,${c._i})" class="course-chip ${hasCourseConflict(c._i)?'conflict':''}">${escapeHtml(getCourseTitle(c))}<br>${escapeHtml(c.teacher||'未指定教師')}</span>`).join('')}
+      </div>`;
+    });
+  });
+  const unscheduled = courses.map((c,i)=>({...c,_i:i})).filter(c => !c.day || !c.periodSlot);
+  html += `<div class="schedule-time">未排</div><div class="schedule-cell" style="grid-column:span 5;" ondragover="allowDrop(event)" ondrop="dropCourse(event,'','')">
+    ${unscheduled.map(c=>`<span draggable="true" ondragstart="dragCourse(event,${c._i})" class="course-chip unscheduled">${escapeHtml(getCourseTitle(c))}<br>${escapeHtml(c.teacher||'未指定教師')}</span>`).join('')}
+  </div>`;
+  board.innerHTML = html;
+}
+function dragCourse(e, i) { e.dataTransfer.setData('text/plain', i); }
+function allowDrop(e) { e.preventDefault(); e.currentTarget.classList.add('drop-hover'); }
+function dropCourse(e, day, periodSlot) {
+  e.preventDefault();
+  document.querySelectorAll('.drop-hover').forEach(x=>x.classList.remove('drop-hover'));
+  const i = +e.dataTransfer.getData('text/plain');
+  if (!courses[i]) return;
+  courses[i].day = day;
+  courses[i].periodSlot = periodSlot;
+  recordEdit('拖拉排課', `${getCourseTitle(courses[i])} → ${day || '未排'} ${periodSlot || ''}`);
+  renderTable(); renderScheduleBoard(); renderConflicts(); renderPersonalSchedule();
+}
+function autoPlaceUnscheduled() {
+  const slots = [];
+  PERIODS.forEach(p => WEEKDAYS.forEach(d => slots.push([d,p])));
+  let cursor = 0;
+  courses.forEach(c => {
+    if (!c.day || !c.periodSlot) {
+      const [d,p] = slots[cursor % slots.length];
+      c.day = d; c.periodSlot = p; cursor++;
+    }
+  });
+  recordEdit('自動放入未排課程', '依序放入週一至週五節次');
+  renderTable(); renderScheduleBoard(); renderConflicts(); renderPersonalSchedule();
+}
+function clearScheduleSlots() {
+  if (!confirm('確定清除所有行事曆節次？')) return;
+  courses.forEach(c => { c.day=''; c.periodSlot=''; });
+  recordEdit('清除行事曆節次', '所有課程改為未排');
+  renderTable(); renderScheduleBoard(); renderConflicts(); renderPersonalSchedule();
+}
+function getConflictItems() {
+  const items = [];
+  courses.forEach((a,i) => {
+    if (!a.day || !a.periodSlot) return;
+    courses.forEach((b,j) => {
+      if (j <= i || a.day !== b.day || a.periodSlot !== b.periodSlot) return;
+      if (norm(a.teacher) && norm(a.teacher) === norm(b.teacher)) {
+        items.push({type:'教師衝堂', slot:`${a.day} ${a.periodSlot}`, a:getCourseTitle(a), b:getCourseTitle(b), who:a.teacher});
+      }
+      const sa = studentsOf(a), sb = studentsOf(b);
+      const same = sa.filter(x => sb.includes(x));
+      if (same.length) {
+        items.push({type:'學生衝堂', slot:`${a.day} ${a.periodSlot}`, a:getCourseTitle(a), b:getCourseTitle(b), who:same.join('、')});
+      }
+    });
+  });
+  return items;
+}
+function hasCourseConflict(i) {
+  const c = courses[i]; if (!c || !c.day || !c.periodSlot) return false;
+  return getConflictItems().some(x => x.a === getCourseTitle(c) || x.b === getCourseTitle(c));
+}
+function renderConflicts() {
+  const box = document.getElementById('conflictList');
+  if (!box) return;
+  const items = getConflictItems();
+  box.innerHTML = items.length ? items.map(x => `
+    <div class="conflict-box">
+      <b>${escapeHtml(x.type)}</b>｜${escapeHtml(x.slot)}<br>
+      對象：${escapeHtml(x.who)}<br>
+      ${escapeHtml(x.a)} ↔ ${escapeHtml(x.b)}
+    </div>
+  `).join('') : '<div class="ok-box">目前未偵測到教師或學生衝堂。</div>';
+}
+function renderPersonalSchedule() {
+  const box = document.getElementById('personalSchedule');
+  if (!box) return;
+  const type = document.getElementById('personalType')?.value || 'teacher';
+  const kw = norm(document.getElementById('personalKeyword')?.value);
+  if (!kw) {
+    box.innerHTML = '<p class="note">請輸入教師或學生姓名。</p>';
+    return;
+  }
+  const rows = courses.filter(c => {
+    if (type === 'teacher') return norm(c.teacher).includes(kw);
+    return studentsOf(c).some(s => s.includes(kw));
+  });
+  box.innerHTML = rows.length ? `
+    <div class="print-card" id="personalPrintArea">
+      <h3>${type === 'teacher' ? '教師' : '學生'}個別課表：${escapeHtml(kw)}</h3>
+      <table class="small-table">
+        <thead><tr><th>時間</th><th>年級</th><th>組別</th><th>科目</th><th>服務形式</th><th>授課教師</th><th>學生</th></tr></thead>
+        <tbody>${rows.map(c=>`<tr><td>${escapeHtml((c.day||'未排') + ' ' + (c.periodSlot||''))}</td><td>${escapeHtml(c.grade)}</td><td>${escapeHtml(c.group)}</td><td>${escapeHtml(c.subject)}</td><td>${escapeHtml(c.service)}</td><td>${escapeHtml(c.teacher)}</td><td>${escapeHtml(c.students)}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>` : '<p class="note">找不到符合的課表。</p>';
+}
+function printPersonalSchedule() {
+  showPanel('personalPanel');
+  window.print();
+}
+async function syncToGoogleSheet() {
+  const status = document.getElementById('sheetStatus');
+  if (!GOOGLE_APPS_SCRIPT_URL) {
+    status.textContent = '尚未填入 GOOGLE_APPS_SCRIPT_URL。可先使用「匯出 CSV」。';
+    return;
+  }
+  try {
+    const payload = {courses, teachers, serviceForms, updatedAt:new Date().toISOString()};
+    await fetch(GOOGLE_APPS_SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+    recordEdit('同步 Google 試算表', '已送出資料到 Apps Script');
+    status.textContent = '已送出同步請求。請到 Google 試算表確認。';
+  } catch(e) {
+    status.textContent = '同步失敗：' + (e.message || e);
+  }
+}
+
+function deleteAllData() {
+  const pwd = prompt('請輸入刪除密碼：');
+  if (pwd === null) return;
+
+  if (pwd !== '2249-2550') {
+    alert('密碼錯誤，未刪除資料。');
+    return;
+  }
+
+  if (!confirm('確定要刪除所有課程資料嗎？此動作無法復原。')) return;
+
+  courses = [];
+  recordEdit('刪除所有課程資料', '已清空課程資料');
+  renderTable();
+  alert('所有課程資料已刪除。');
+}
+
+function restoreDefault() {
+  if (confirm('會清除目前瀏覽器中儲存的修改，還原為初始資料。確定嗎？')) {
+    courses = structuredClone(DEFAULT_COURSES); teachers = structuredClone(DEFAULT_TEACHERS); serviceForms = [...new Set(DEFAULT_COURSES.map(c=>norm(c.service)).filter(Boolean))]; recordEdit('還原初始資料', '已還原預設課程、教師與服務形式'); renderTable();
+  }
+}
+document.getElementById('searchBox').addEventListener('input', renderTable);
+document.getElementById('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') unlockSystem(); });
+if (!autoUnlockIfSessionValid()) { renderHistory(); }
+</script>
+</body>
+</html>
